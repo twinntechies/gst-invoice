@@ -36,6 +36,24 @@ describe('toEInvoiceJSON', () => {
     expect(json.BuyerDtls.Pos).toBe('29');
     expect(json.ItemList).toHaveLength(1);
     expect(json.ItemList[0]!.IgstAmt).toBe(360);
+    expect(json.ValDtls.Discount).toBe(0);
     expect(json.ValDtls.TotInvVal).toBe(2360);
+  });
+
+  test('counts a line discount once in the e-invoice total', () => {
+    const result = computeInvoice({
+      ...input,
+      items: [{ ...input.items[0]!, quantity: 1, discount: 100 }],
+    });
+    const json = toEInvoiceJSON(result);
+    const item = json.ItemList[0]!;
+
+    expect(result.totals.totalDiscount).toBe(100);
+    expect(item.Discount).toBe(100);
+    expect(item.AssAmt).toBe(900);
+    expect(item.TotItemVal).toBe(1062);
+    expect(json.ValDtls.TotInvVal).toBe(1062);
+    expect(item.TotItemVal - json.ValDtls.Discount + json.ValDtls.RndOffAmt)
+      .toBe(json.ValDtls.TotInvVal);
   });
 });
