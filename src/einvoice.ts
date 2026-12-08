@@ -131,7 +131,8 @@ export function toEInvoiceJSON(invoice: ComputedInvoice): EInvoiceJSON {
       SgstVal: invoice.totals.sgst,
       IgstVal: invoice.totals.igst,
       CesVal: invoice.totals.cess,
-      Discount: invoice.totals.totalDiscount,
+      // Item totals already include the line discounts.
+      Discount: 0,
       RndOffAmt: invoice.totals.roundOff,
       TotInvVal: invoice.totals.grandTotal,
     },
